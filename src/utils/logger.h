@@ -23,7 +23,7 @@ public:
     void enableConsoleOutput(bool enable);
     void enableFileOutput(bool enable);
 
-    void setMaxFileSize(size_t maxSizeMB);
+//    void setMaxFileSize(size_t maxSizeMB);
     void cleanOldLogs(int keepDays = 7);
 
     template<typename... Args>
@@ -77,12 +77,12 @@ public:
     }
 
     template<typename...  Args>
-    void errorWithException(const char* fmt, const std::exception& e, const Args&...  args) {
-        if (enabled_ && logger_) {
-            logger_->error("{} - Exception:  {} (what: {})",
-                           fmt::format(fmt, args...), typeid(e).name(), e.what());
-        }
-    }
+//    void errorWithException(const char* fmt, const std::exception& e, const Args&...  args) {
+//        if (enabled_ && logger_) {
+//            logger_->error("{} - Exception:  {} (what: {})",
+//                           fmt::format(fmt, args...), typeid(e).name(), e.what());
+//        }
+//    }
 
     void flush();
 

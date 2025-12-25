@@ -86,9 +86,9 @@ void XmlEditorThread::setInputData(const XmlData& data) {
     LOG_DEBUG("XmlEditorThread: Input data set ({} records)", data.totalRecords());
 }
 
-void XmlEditorThread::onLoadingCompleted() {
-    LOG_DEBUG("XmlEditorThread:  Received loading completed signal");
-}
+//void XmlEditorThread::onLoadingCompleted() {
+//    LOG_DEBUG("XmlEditorThread:  Received loading completed signal");
+//}
 
 void XmlEditorThread:: run() {
     LOG_INFO("XmlEditorThread: Started (Thread ID: {})",

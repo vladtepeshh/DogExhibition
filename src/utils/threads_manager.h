@@ -20,8 +20,8 @@ public:
     ~XmlLoaderThread() override;
 
     XmlData getData() const { return loadedData; }
-    bool isSuccessful() const { return success; }
-    QString getErrorMessage() const { return errorMessage; }
+//    bool isSuccessful() const { return success; }
+//    QString getErrorMessage() const { return errorMessage; }
 
 signals:
     void loadingCompleted();
@@ -47,9 +47,9 @@ public:
     ~XmlEditorThread() override;
 
     void setInputData(const XmlData& data);
-    bool isSuccessful() const { return success; }
-    QString getErrorMessage() const { return errorMessage; }
-    QString getOutputFilename() const { return outputFilename; }
+//    bool isSuccessful() const { return success; }
+//    QString getErrorMessage() const { return errorMessage; }
+//    QString getOutputFilename() const { return outputFilename; }
 
 signals:
     void editingCompleted();
@@ -57,7 +57,7 @@ signals:
     void progressUpdated(int percent, const QString& message);
 
 public slots:
-    void onLoadingCompleted();
+//    void onLoadingCompleted();
 
 protected:
     void run() override;
@@ -84,9 +84,9 @@ public:
                               QObject* parent = nullptr);
     ~HtmlReportThread() override;
 
-    bool isSuccessful() const { return success; }
-    QString getErrorMessage() const { return errorMessage; }
-    QString getHtmlFilename() const { return htmlFilename; }
+//    bool isSuccessful() const { return success; }
+//    QString getErrorMessage() const { return errorMessage; }
+//    QString getHtmlFilename() const { return htmlFilename; }
 
 signals:
     void reportCompleted();

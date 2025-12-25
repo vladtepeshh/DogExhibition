@@ -1122,14 +1122,14 @@ std::vector<judge> Database::searchJudgesByName(const std::string& name) {
     QSqlQuery query(db);
     QString searchPattern = QString("%%1%").arg(QString::fromStdString(name));
 
-    query.prepare(R"(
-        SELECT judge_id, judge_first_name, judge_last_name, judge_phone, judge_specializations
-        FROM judges
-        WHERE judge_first_name LIKE ?
-           OR judge_last_name LIKE ?
-           OR CONCAT(judge_first_name, ' ', judge_last_name) LIKE ?
-        ORDER BY judge_last_name, judge_first_name
-    )");
+        query.prepare(R"(
+            SELECT judge_id, judge_first_name, judge_last_name, judge_phone, judge_specializations
+            FROM judges
+            WHERE judge_first_name LIKE ?
+               OR judge_last_name LIKE ?
+               OR CONCAT(judge_first_name, ' ', judge_last_name) LIKE ?
+            ORDER BY judge_last_name, judge_first_name
+        )");
     query.addBindValue(searchPattern);
     query.addBindValue(searchPattern);
     query.addBindValue(searchPattern);
@@ -1295,47 +1295,47 @@ std::vector<std::string> Database::getAllBreeds() {
     return breeds;
 }
 
-std::vector<award> Database::getAwardsByDogId(int dogId) {
-    LOG_TRACE("Fetching awards for dog ID: {}", dogId);
-
-    std::vector<award> awards;
-
-    if (!isConnected()) {
-        return awards;
-    }
-
-    QSqlQuery query(db);
-    query.prepare(R"(
-        SELECT a. award_id, a.award_name, a.award_date, a.award_judge_id,
-               COALESCE(CONCAT(j.judge_first_name, ' ', j.judge_last_name), 'Unknown') AS judge_name
-        FROM awards a
-        LEFT JOIN judges j ON a.award_judge_id = j.judge_id
-        WHERE a.award_dog_id = ?
-        ORDER BY a.award_date DESC
-    )");
-    query.addBindValue(dogId);
-
-    if (!query.exec()) {
-        LOG_WARN("Failed to fetch awards for dog {}: {}", dogId, query. lastError().text().toStdString());
-        query.finish();
-        return awards;
-    }
-
-    while (query.next()) {
-        award award;
-        award.id = query.value("award_id").toInt();
-        award.name = query.value("award_name").toString().toStdString();
-        award.date = query.value("award_date").toString().toStdString();
-        award.judgeId = query.value("award_judge_id").toInt();
-        award.judgeName = query.value("judge_name").toString().toStdString();
-        award.dogId = dogId;
-        awards.push_back(award);
-    }
-    query.finish();
-
-    LOG_TRACE("Found {} awards for dog ID {}", awards.size(), dogId);
-    return awards;
-}
+//std::vector<award> Database::getAwardsByDogId(int dogId) {
+//    LOG_TRACE("Fetching awards for dog ID: {}", dogId);
+//
+//    std::vector<award> awards;
+//
+//    if (!isConnected()) {
+//        return awards;
+//    }
+//
+//    QSqlQuery query(db);
+//    query.prepare(R"(
+//        SELECT a. award_id, a.award_name, a.award_date, a.award_judge_id,
+//               COALESCE(CONCAT(j.judge_first_name, ' ', j.judge_last_name), 'Unknown') AS judge_name
+//        FROM awards a
+//        LEFT JOIN judges j ON a.award_judge_id = j.judge_id
+//        WHERE a.award_dog_id = ?
+//        ORDER BY a.award_date DESC
+//    )");
+//    query.addBindValue(dogId);
+//
+//    if (!query.exec()) {
+//        LOG_WARN("Failed to fetch awards for dog {}: {}", dogId, query. lastError().text().toStdString());
+//        query.finish();
+//        return awards;
+//    }
+//
+//    while (query.next()) {
+//        award award;
+//        award.id = query.value("award_id").toInt();
+//        award.name = query.value("award_name").toString().toStdString();
+//        award.date = query.value("award_date").toString().toStdString();
+//        award.judgeId = query.value("award_judge_id").toInt();
+//        award.judgeName = query.value("judge_name").toString().toStdString();
+//        award.dogId = dogId;
+//        awards.push_back(award);
+//    }
+//    query.finish();
+//
+//    LOG_TRACE("Found {} awards for dog ID {}", awards.size(), dogId);
+//    return awards;
+//}
 
 std::vector<dog> Database::getDogsByOwnerId(int ownerId) {
     LOG_DEBUG("Fetching dogs for owner ID: {}", ownerId);
@@ -1404,50 +1404,50 @@ std::vector<dog> Database::getDogsByOwnerId(int ownerId) {
     return dogs;
 }
 
-bool Database::canJudgeBreed(int judgeId, const std::string& breed) {
-    LOG_TRACE("Checking if judge {} can judge breed '{}'", judgeId, breed);
-
-    try {
-        judge judge = getJudgeById(judgeId);
-
-        std::string breedLower = breed;
-        std::transform(breedLower.begin(), breedLower.end(), breedLower.begin(), ::tolower);
-
-        for (const auto& spec : judge. specializations) {
-            std:: string specLower = spec;
-            std::transform(specLower.begin(), specLower.end(), specLower.begin(), ::tolower);
-
-            if (specLower == breedLower ||
-                breedLower.find(specLower) != std::string::npos ||
-                specLower.find(breedLower) != std::string::npos) {
-                return true;
-            }
-        }
-
-        return false;
-
-    } catch (...) {
-        return false;
-    }
-}
-
-std::string Database::getOwnerFullName(int ownerId) {
-    try {
-        owner owner = getOwnerById(ownerId);
-        return owner.getFullName();
-    } catch (...) {
-        return "Unknown";
-    }
-}
-
-std:: string Database::getJudgeFullName(int judgeId) {
-    try {
-        judge judge = getJudgeById(judgeId);
-        return judge.getFullName();
-    } catch (...) {
-        return "Unknown";
-    }
-}
+//bool Database::canJudgeBreed(int judgeId, const std::string& breed) {
+//    LOG_TRACE("Checking if judge {} can judge breed '{}'", judgeId, breed);
+//
+//    try {
+//        judge judge = getJudgeById(judgeId);
+//
+//        std::string breedLower = breed;
+//        std::transform(breedLower.begin(), breedLower.end(), breedLower.begin(), ::tolower);
+//
+//        for (const auto& spec : judge. specializations) {
+//            std:: string specLower = spec;
+//            std::transform(specLower.begin(), specLower.end(), specLower.begin(), ::tolower);
+//
+//            if (specLower == breedLower ||
+//                breedLower.find(specLower) != std::string::npos ||
+//                specLower.find(breedLower) != std::string::npos) {
+//                return true;
+//            }
+//        }
+//
+//        return false;
+//
+//    } catch (...) {
+//        return false;
+//    }
+//}
+//
+//std::string Database::getOwnerFullName(int ownerId) {
+//    try {
+//        owner owner = getOwnerById(ownerId);
+//        return owner.getFullName();
+//    } catch (...) {
+//        return "Unknown";
+//    }
+//}
+//
+//std:: string Database::getJudgeFullName(int judgeId) {
+//    try {
+//        judge judge = getJudgeById(judgeId);
+//        return judge.getFullName();
+//    } catch (...) {
+//        return "Unknown";
+//    }
+//}
 
 // ==================== JSON HELPERS ====================
 

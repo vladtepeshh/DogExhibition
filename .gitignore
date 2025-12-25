@@ -4,3 +4,4 @@ cmake-build-*/
 *.o
 *.exe
 *.out
+*.user

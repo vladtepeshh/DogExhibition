@@ -119,7 +119,7 @@ public:
         t.tableHeaderText = QColor("#E5E7EB");
         t.tableRowAlt = QColor("#283548");
         t.tableBorder = QColor("#4B5563");
-        t.tableGridline = QColor("#374151");  // Более тёмные линии для тёмной темы
+        t.tableGridline = QColor("#374151");  // Более темные линии для тёмной темы
         t. tableSelection = QColor("#1E3A5F");
 
         // Кнопки

@@ -9,7 +9,7 @@ Logger& Logger::getInstance() {
 }
 
 Logger::Logger() {
-    // инициализация будет в initialize()
+    // инициализация в initialize()
 }
 
 Logger:: ~Logger() {
@@ -115,9 +115,9 @@ void Logger::enable() {
     }
 }
 
-bool Logger:: isEnabled() const noexcept {
-    return enabled_;
-}
+//bool Logger:: isEnabled() const noexcept {
+//    return enabled_;
+//}
 
 void Logger:: setOutputMode(bool toConsole, bool toFile) {
     consoleEnabled_ = toConsole;
@@ -133,17 +133,17 @@ void Logger::enableConsoleOutput(bool enable) {
     }
 }
 
-void Logger::enableFileOutput(bool enable) {
-    fileEnabled_ = enable;
-    updateSinks();
-}
+//void Logger::enableFileOutput(bool enable) {
+//    fileEnabled_ = enable;
+//    updateSinks();
+//}
 
-void Logger::setMaxFileSize(size_t maxSizeMB) {
-    maxFileSizeMB_ = maxSizeMB;
-    if (logger_) {
-        setupSinks();
-    }
-}
+//void Logger::setMaxFileSize(size_t maxSizeMB) {
+//    maxFileSizeMB_ = maxSizeMB;
+//    if (logger_) {
+//        setupSinks();
+//    }
+//}
 
 void Logger::cleanOldLogs(int keepDays) {
     try {

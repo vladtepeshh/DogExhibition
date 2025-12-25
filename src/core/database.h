@@ -72,11 +72,11 @@ public:
 
     // Helper methods
     std::vector<std::string> getAllBreeds();
-    std::vector<award> getAwardsByDogId(int dogId);
+//    std::vector<award> getAwardsByDogId(int dogId);
     std::vector<dog> getDogsByOwnerId(int ownerId);
-    bool canJudgeBreed(int judgeId, const std::string& breed);
-    std::string getOwnerFullName(int ownerId);
-    std::string getJudgeFullName(int judgeId);
+//    bool canJudgeBreed(int judgeId, const std::string& breed);
+//    std::string getOwnerFullName(int ownerId);
+//    std::string getJudgeFullName(int judgeId);
 
     // Phone uniqueness check
     bool isPhoneExists(const std::string& phone, int excludeOwnerId = 0, int excludeJudgeId = 0);

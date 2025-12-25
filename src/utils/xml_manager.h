@@ -45,7 +45,7 @@ public:
 
     int importToDatabase(const QString& fileName, Database* database, bool clearExisting = false);
 
-    bool validateXmlFile(const QString& fileName);
+//    bool validateXmlFile(const QString& fileName);
 
     XmlData getXmlStats(const QString& fileName);
 

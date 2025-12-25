@@ -165,7 +165,6 @@ int XmlManager::importToDatabase(const QString& fileName, Database* database, bo
     int importedCount = 0;
 
     try {
-        // Импорт владельцев
         for (const auto& owner : data.owners) {
             try {
                 database->addOwner(owner. firstName, owner.lastName, owner.phone, owner.address);
@@ -177,7 +176,6 @@ int XmlManager::importToDatabase(const QString& fileName, Database* database, bo
             }
         }
 
-        // Импорт судей
         for (const auto& judge : data.judges) {
             try {
                 database->addJudge(judge.firstName, judge.lastName,
@@ -190,7 +188,6 @@ int XmlManager::importToDatabase(const QString& fileName, Database* database, bo
             }
         }
 
-        // Импорт собак
         for (const auto& dog : data.dogs) {
             try {
                 database->addDog(dog.name, dog.breed, dog.ownerId);
@@ -201,7 +198,6 @@ int XmlManager::importToDatabase(const QString& fileName, Database* database, bo
             }
         }
 
-        // Импорт наград
         for (const auto& award : data.awards) {
             try {
                 database->addAward(award.name, award.date, award.judgeId, award.dogId);
@@ -221,27 +217,27 @@ int XmlManager::importToDatabase(const QString& fileName, Database* database, bo
     }
 }
 
-bool XmlManager:: validateXmlFile(const QString& fileName) {
-    try {
-        QFile file(fileName);
-        if (!file.open(QIODevice:: ReadOnly | QIODevice::Text)) {
-            return false;
-        }
-
-        QXmlStreamReader xml(&file);
-
-        while (!xml.atEnd()) {
-            xml.readNext();
-        }
-
-        bool valid = ! xml.hasError();
-        file.close();
-
-        return valid;
-    } catch (...) {
-        return false;
-    }
-}
+//bool XmlManager::validateXmlFile(const QString& fileName) {
+//    try {
+//        QFile file(fileName);
+//        if (!file.open(QIODevice:: ReadOnly | QIODevice::Text)) {
+//            return false;
+//        }
+//
+//        QXmlStreamReader xml(&file);
+//
+//        while (!xml.atEnd()) {
+//            xml.readNext();
+//        }
+//
+//        bool valid = ! xml.hasError();
+//        file.close();
+//
+//        return valid;
+//    } catch (...) {
+//        return false;
+//    }
+//}
 
 XmlData XmlManager::getXmlStats(const QString& fileName) {
     return importFromXml(fileName);
@@ -281,9 +277,9 @@ void XmlManager::writeJudge(QXmlStreamWriter& xml, const Judge& judge) {
     for (const auto& spec : judge.specializations) {
         xml.writeTextElement("Specialization", QString::fromStdString(spec));
     }
-    xml.writeEndElement(); // Specializations
+    xml.writeEndElement();
 
-    xml.writeEndElement(); // judge
+    xml.writeEndElement();
 }
 
 void XmlManager::writeAward(QXmlStreamWriter& xml, const Award& award) {

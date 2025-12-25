@@ -29,19 +29,12 @@ class QCompleter;
 class QStringListModel;
 class QAction;
 
-/**
- * @brief Главное окно приложения
- *
- * Управляет пользовательским интерфейсом для работы с выставкой собак.
- * Включает вкладки для собак, владельцев, судей, наград и поиска.
- */
-
 class PrioritizedCompleter :  public QCompleter {
     Q_OBJECT
 
 public:
     explicit PrioritizedCompleter(const QStringList& items, QObject* parent = nullptr);
-    void updateCompletions(const QString& prefix);
+//    void updateCompletions(const QString& prefix);
 
 private:
     QStringList allItems;
@@ -118,7 +111,7 @@ private slots:
     void onAwardsHeaderClicked(int logicalIndex);
 
     // Cell click for full text
-    void onTableCellClicked(int row, int column);
+//    void onTableCellClicked(int row, int column);
     void scrollToLastRow(QTableWidget* table);
     void showDogAwardsDialog(const Dog& dog);
 
@@ -141,7 +134,7 @@ private:
     void refreshAllData();
 
     // Validation helpers
-    bool containsDigits(const QString& text);
+//    bool containsDigits(const QString& text);
 
     // Report generation
     void generatePdfWithPdfWriter(const QString& fileName);
@@ -173,7 +166,7 @@ private:
     void applyTheme();
     void saveThemePreference(ThemeType type);
     ThemeType loadThemePreference();
-    QString generateStyleSheet(const Theme& theme);
+//    QString generateStyleSheet(const Theme& theme);
     QColor getAwardColor(int count, int maxCount);
     void updateAwardColors();
 
@@ -200,7 +193,7 @@ private:
     bool showOnlyWithAwards;
     Theme currentTheme;
     QString lastGeneratedHtmlPath;
-    int lastSearchType; // Track the type of last search performed
+    int lastSearchType;
 
     // Breeds cache for autocomplete
     QStringList breedsCache;
@@ -246,7 +239,7 @@ private:
     QPushButton *viewOwnerDogsBtn;
     QPushButton *refreshOwnersBtn;
 
-    QWidget* createAwardsBadge(int count);
+//    QWidget* createAwardsBadge(int count);
     // Judges tab
     QTableWidget *judgesTable;
     QPushButton *addJudgeBtn;
@@ -282,7 +275,7 @@ private:
         QMap<QString, int> judgeMap;
     };
 
-    OwnerSearchResult createOwnerSearchField(QWidget* parent = nullptr);
+//    OwnerSearchResult createOwnerSearchField(QWidget* parent = nullptr);
     DogSearchResult createDogSearchField(QWidget* parent = nullptr);
     JudgeSearchResult createJudgeSearchField(QWidget* parent = nullptr);
 

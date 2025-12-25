@@ -70,11 +70,9 @@ MainWindow::MainWindow(Database* db, QWidget *parent)
     setWindowTitle("dog Exhibition Management System");
     setMinimumSize(1100, 750);
 
-    // Инициализация менеджеров
     threadsManager = new ThreadsManager(this);
     xmlManager = new XmlManager();
 
-    // Подключение сигналов ThreadsManager
     connect(threadsManager, &ThreadsManager::allThreadsCompleted,
             this, &MainWindow:: onThreadsCompleted);
     connect(threadsManager, &ThreadsManager::threadsFailed,
@@ -82,7 +80,6 @@ MainWindow::MainWindow(Database* db, QWidget *parent)
     connect(threadsManager, &ThreadsManager::progressUpdated,
             this, &MainWindow::onThreadsProgress);
 
-    // Загружаем сохранённую тему
     ThemeType savedTheme = loadThemePreference();
     currentTheme = (savedTheme == ThemeType::Dark) ? ThemeManager::darkTheme() : ThemeManager::lightTheme();
 
@@ -142,7 +139,6 @@ QColor MainWindow::getAwardColor(int count, int maxCount) {
         return currentTheme.awardsMax;
     }
 
-    // Градиент от жёлтого к зелёному
     double ratio = static_cast<double>(count - 1) / static_cast<double>(maxCount - 1);
 
     int r = static_cast<int>(currentTheme.awardsMin.red() + ratio * (currentTheme.awardsMax. red() - currentTheme.awardsMin.red()));
@@ -153,13 +149,11 @@ QColor MainWindow::getAwardColor(int count, int maxCount) {
 }
 
 void MainWindow::updateAwardColors() {
-    // Находим максимальное количество наград
     int maxAwards = 0;
     for (const auto& dog : originalDogs) {
         maxAwards = std::max(maxAwards, static_cast<int>(dog.awards.size()));
     }
 
-    // Обновляем цвета в таблице собак
     for (int row = 0; row < dogsTable->rowCount(); ++row) {
         QTableWidgetItem* awardsItem = dogsTable->item(row, 4);
         if (awardsItem) {
@@ -171,373 +165,373 @@ void MainWindow::updateAwardColors() {
     }
 }
 
-QString MainWindow::generateStyleSheet(const Theme& theme) {
-    return QString(R"(
-        /* Main Window */
-        QMainWindow {
-            background-color: %1;
-        }
-
-        /* Central Widget */
-        QWidget {
-            background-color: %1;
-            color:  %2;
-        }
-
-        /* Tab Widget */
-        QTabWidget:: pane {
-            border:  1px solid %3;
-            border-radius: 8px;
-            background-color: %1;
-            margin-top: -1px;
-        }
-
-        QTabBar::tab {
-            background-color: %4;
-            color: %5;
-            padding: 10px 20px;
-            margin-right: 4px;
-            border-top-left-radius: 8px;
-            border-top-right-radius: 8px;
-            border: 1px solid %3;
-            border-bottom:  none;
-        }
-
-        QTabBar::tab:selected {
-            background-color: %1;
-            color:  %2;
-            font-weight: bold;
-        }
-
-        QTabBar::tab:hover: ! selected {
-            background-color: %6;
-        }
-
-        /* Tables */
-        QTableWidget {
-            background-color: %7;
-            alternate-background-color:  %8;
-            gridline-color: %9;
-            border: 1px solid %3;
-            border-radius:  8px;
-            selection-background-color:  %10;
-        }
-
-        QTableWidget::item {
-            padding: 8px;
-            border-bottom: 1px solid %9;
-        }
-
-        QTableWidget::item:selected {
-            background-color: %10;
-            color: %2;
-        }
-
-        QHeaderView:: section {
-            background-color: %11;
-            color: %12;
-            padding: 12px 8px;
-            border:  none;
-            border-bottom: 2px solid %9;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 11px;
-        }
-
-        QHeaderView::section: first {
-            border-top-left-radius:  8px;
-        }
-
-        QHeaderView::section:last {
-            border-top-right-radius: 8px;
-        }
-
-        QHeaderView::section:hover {
-            background-color: %6;
-        }
-
-        /* Scrollbars */
-        QScrollBar: vertical {
-            background-color: %4;
-            width: 12px;
-            border-radius: 6px;
-            margin: 0;
-        }
-
-        QScrollBar:: handle:vertical {
-            background-color:  %5;
-            border-radius: 6px;
-            min-height: 30px;
-        }
-
-        QScrollBar::handle: vertical:hover {
-            background-color:  %13;
-        }
-
-        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-            height: 0;
-        }
-
-        QScrollBar: horizontal {
-            background-color: %4;
-            height:  12px;
-            border-radius:  6px;
-        }
-
-        QScrollBar::handle:horizontal {
-            background-color: %5;
-            border-radius: 6px;
-            min-width: 30px;
-        }
-
-        /* Push Buttons */
-        QPushButton {
-            background-color: %14;
-            color:  %15;
-            border: 1px solid %3;
-            border-radius:  6px;
-            padding: 8px 16px;
-            font-weight: 500;
-            min-width: 80px;
-        }
-
-        QPushButton:hover {
-            background-color: %16;
-            border-color: %17;
-        }
-
-        QPushButton:pressed {
-            background-color:  %17;
-        }
-
-        QPushButton:disabled {
-            background-color: %4;
-            color:  %5;
-        }
-
-        QPushButton#primaryButton {
-            background-color: %18;
-            color:  %19;
-            border:  none;
-        }
-
-        QPushButton#primaryButton:hover {
-            background-color:  %20;
-        }
-
-        QPushButton#dangerButton {
-            background-color: %21;
-            color: #DC2626;
-            border: 1px solid #FECACA;
-        }
-
-        QPushButton#dangerButton:hover {
-            background-color: %22;
-        }
-
-        /* ComboBox */
-        QComboBox {
-            background-color: %1;
-            color:  %2;
-            border: 1px solid %3;
-            border-radius:  6px;
-            padding: 8px 12px;
-            min-width: 150px;
-        }
-
-        QComboBox: hover {
-            border-color: %17;
-        }
-
-        QComboBox::drop-down {
-            border:  none;
-            width: 30px;
-        }
-
-        QComboBox:: down-arrow {
-            width: 12px;
-            height: 12px;
-        }
-
-        QComboBox QAbstractItemView {
-            background-color: %1;
-            color: %2;
-            border:  1px solid %3;
-            border-radius: 6px;
-            selection-background-color:  %10;
-        }
-
-        /* Line Edit */
-        QLineEdit {
-            background-color: %1;
-            color: %2;
-            border: 1px solid %3;
-            border-radius: 6px;
-            padding: 8px 12px;
-        }
-
-        QLineEdit:focus {
-            border-color: %18;
-        }
-
-        /* CheckBox */
-        QCheckBox {
-            color: %2;
-            spacing: 8px;
-        }
-
-        QCheckBox::indicator {
-            width: 18px;
-            height: 18px;
-            border: 2px solid %3;
-            border-radius: 4px;
-            background-color: %1;
-        }
-
-        QCheckBox::indicator:checked {
-            background-color: %18;
-            border-color: %18;
-        }
-
-        /* Group Box */
-        QGroupBox {
-            font-weight: bold;
-            border: 1px solid %3;
-            border-radius: 8px;
-            margin-top: 12px;
-            padding-top: 12px;
-        }
-
-        QGroupBox::title {
-            subcontrol-origin: margin;
-            left: 12px;
-            padding: 0 8px;
-        }
-
-        /* Menu Bar */
-        QMenuBar {
-            background-color: %4;
-            color:  %2;
-            border-bottom: 1px solid %3;
-            padding:  4px;
-        }
-
-        QMenuBar::item {
-            padding: 6px 12px;
-            border-radius: 4px;
-        }
-
-        QMenuBar::item:hover {
-            background-color: %6;
-        }
-
-        QMenuBar::item:selected {
-            background-color: %6;
-        }
-
-        QMenu {
-            background-color: %1;
-            color: %2;
-            border: 1px solid %3;
-            border-radius: 8px;
-            padding: 8px;
-        }
-
-        QMenu:: item {
-            padding: 8px 24px;
-            border-radius: 4px;
-        }
-
-        QMenu::item:selected {
-            background-color: %10;
-        }
-
-        QMenu:: separator {
-            height: 1px;
-            background-color: %3;
-            margin: 4px 8px;
-        }
-
-        /* Status Bar */
-        QStatusBar {
-            background-color: %4;
-            color:  %5;
-            border-top: 1px solid %3;
-        }
-
-        /* Tool Tip */
-        QToolTip {
-            background-color:  %1;
-            color: %2;
-            border: 1px solid %3;
-            border-radius: 6px;
-            padding:  8px;
-        }
-
-        /* Date Edit */
-        QDateEdit {
-            background-color: %1;
-            color:  %2;
-            border: 1px solid %3;
-            border-radius:  6px;
-            padding: 8px;
-        }
-
-        QDateEdit::drop-down {
-            border: none;
-            width: 30px;
-        }
-
-        /* List Widget */
-        QListWidget {
-            background-color: %1;
-            color: %2;
-            border: 1px solid %3;
-            border-radius: 6px;
-        }
-
-        QListWidget::item {
-            padding:  6px;
-            border-radius: 4px;
-        }
-
-        QListWidget::item:selected {
-            background-color: %10;
-        }
-
-        /* Dialog */
-        QDialog {
-            background-color: %1;
-        }
-
-        /* Labels */
-        QLabel {
-            color:  %2;
-        }
-    )")
-            . arg(theme.background. name())           // %1
-            .arg(theme.foreground.name())           // %2
-            .arg(theme. border.name())               // %3
-            . arg(theme.backgroundAlt.name())        // %4
-            . arg(theme.foregroundMuted.name())      // %5
-            .arg(theme. tableRowAlt.name())          // %6
-            .arg(theme.tableBackground.name())      // %7
-            .arg(theme. tableRowAlt.name())          // %8
-            .arg(theme. tableBorder.name())          // %9
-            .arg(theme.tableSelection. name())       // %10
-            .arg(theme. tableHeader.name())          // %11
-            . arg(theme.tableHeaderText.name())      // %12
-            .arg(theme.buttonSecondaryHover.name()) // %13
-            .arg(theme. buttonSecondary. name())      // %14
-            .arg(theme. buttonSecondaryText.name())  // %15
-            . arg(theme.buttonSecondaryHover.name()) // %16
-            .arg(theme. buttonPrimary.name())        // %17
-            .arg(theme. buttonPrimary.name())        // %18
-            . arg(theme.buttonPrimaryText.name())    // %19
-            . arg(theme.buttonPrimaryHover. name())   // %20
-            .arg(theme. buttonDanger.name())         // %21
-            .arg(theme. buttonDangerHover.name());   // %22
-}
+//QString MainWindow::generateStyleSheet(const Theme& theme) {
+//    return QString(R"(
+//        /* Main Window */
+//        QMainWindow {
+//            background-color: %1;
+//        }
+//
+//        /* Central Widget */
+//        QWidget {
+//            background-color: %1;
+//            color:  %2;
+//        }
+//
+//        /* Tab Widget */
+//        QTabWidget:: pane {
+//            border:  1px solid %3;
+//            border-radius: 8px;
+//            background-color: %1;
+//            margin-top: -1px;
+//        }
+//
+//        QTabBar::tab {
+//            background-color: %4;
+//            color: %5;
+//            padding: 10px 20px;
+//            margin-right: 4px;
+//            border-top-left-radius: 8px;
+//            border-top-right-radius: 8px;
+//            border: 1px solid %3;
+//            border-bottom:  none;
+//        }
+//
+//        QTabBar::tab:selected {
+//            background-color: %1;
+//            color:  %2;
+//            font-weight: bold;
+//        }
+//
+//        QTabBar::tab:hover: ! selected {
+//            background-color: %6;
+//        }
+//
+//        /* Tables */
+//        QTableWidget {
+//            background-color: %7;
+//            alternate-background-color:  %8;
+//            gridline-color: %9;
+//            border: 1px solid %3;
+//            border-radius:  8px;
+//            selection-background-color:  %10;
+//        }
+//
+//        QTableWidget::item {
+//            padding: 8px;
+//            border-bottom: 1px solid %9;
+//        }
+//
+//        QTableWidget::item:selected {
+//            background-color: %10;
+//            color: %2;
+//        }
+//
+//        QHeaderView:: section {
+//            background-color: %11;
+//            color: %12;
+//            padding: 12px 8px;
+//            border:  none;
+//            border-bottom: 2px solid %9;
+//            font-weight: 600;
+//            text-transform: uppercase;
+//            font-size: 11px;
+//        }
+//
+//        QHeaderView::section: first {
+//            border-top-left-radius:  8px;
+//        }
+//
+//        QHeaderView::section:last {
+//            border-top-right-radius: 8px;
+//        }
+//
+//        QHeaderView::section:hover {
+//            background-color: %6;
+//        }
+//
+//        /* Scrollbars */
+//        QScrollBar: vertical {
+//            background-color: %4;
+//            width: 12px;
+//            border-radius: 6px;
+//            margin: 0;
+//        }
+//
+//        QScrollBar:: handle:vertical {
+//            background-color:  %5;
+//            border-radius: 6px;
+//            min-height: 30px;
+//        }
+//
+//        QScrollBar::handle: vertical:hover {
+//            background-color:  %13;
+//        }
+//
+//        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+//            height: 0;
+//        }
+//
+//        QScrollBar: horizontal {
+//            background-color: %4;
+//            height:  12px;
+//            border-radius:  6px;
+//        }
+//
+//        QScrollBar::handle:horizontal {
+//            background-color: %5;
+//            border-radius: 6px;
+//            min-width: 30px;
+//        }
+//
+//        /* Push Buttons */
+//        QPushButton {
+//            background-color: %14;
+//            color:  %15;
+//            border: 1px solid %3;
+//            border-radius:  6px;
+//            padding: 8px 16px;
+//            font-weight: 500;
+//            min-width: 80px;
+//        }
+//
+//        QPushButton:hover {
+//            background-color: %16;
+//            border-color: %17;
+//        }
+//
+//        QPushButton:pressed {
+//            background-color:  %17;
+//        }
+//
+//        QPushButton:disabled {
+//            background-color: %4;
+//            color:  %5;
+//        }
+//
+//        QPushButton#primaryButton {
+//            background-color: %18;
+//            color:  %19;
+//            border:  none;
+//        }
+//
+//        QPushButton#primaryButton:hover {
+//            background-color:  %20;
+//        }
+//
+//        QPushButton#dangerButton {
+//            background-color: %21;
+//            color: #DC2626;
+//            border: 1px solid #FECACA;
+//        }
+//
+//        QPushButton#dangerButton:hover {
+//            background-color: %22;
+//        }
+//
+//        /* ComboBox */
+//        QComboBox {
+//            background-color: %1;
+//            color:  %2;
+//            border: 1px solid %3;
+//            border-radius:  6px;
+//            padding: 8px 12px;
+//            min-width: 150px;
+//        }
+//
+//        QComboBox: hover {
+//            border-color: %17;
+//        }
+//
+//        QComboBox::drop-down {
+//            border:  none;
+//            width: 30px;
+//        }
+//
+//        QComboBox:: down-arrow {
+//            width: 12px;
+//            height: 12px;
+//        }
+//
+//        QComboBox QAbstractItemView {
+//            background-color: %1;
+//            color: %2;
+//            border:  1px solid %3;
+//            border-radius: 6px;
+//            selection-background-color:  %10;
+//        }
+//
+//        /* Line Edit */
+//        QLineEdit {
+//            background-color: %1;
+//            color: %2;
+//            border: 1px solid %3;
+//            border-radius: 6px;
+//            padding: 8px 12px;
+//        }
+//
+//        QLineEdit:focus {
+//            border-color: %18;
+//        }
+//
+//        /* CheckBox */
+//        QCheckBox {
+//            color: %2;
+//            spacing: 8px;
+//        }
+//
+//        QCheckBox::indicator {
+//            width: 18px;
+//            height: 18px;
+//            border: 2px solid %3;
+//            border-radius: 4px;
+//            background-color: %1;
+//        }
+//
+//        QCheckBox::indicator:checked {
+//            background-color: %18;
+//            border-color: %18;
+//        }
+//
+//        /* Group Box */
+//        QGroupBox {
+//            font-weight: bold;
+//            border: 1px solid %3;
+//            border-radius: 8px;
+//            margin-top: 12px;
+//            padding-top: 12px;
+//        }
+//
+//        QGroupBox::title {
+//            subcontrol-origin: margin;
+//            left: 12px;
+//            padding: 0 8px;
+//        }
+//
+//        /* Menu Bar */
+//        QMenuBar {
+//            background-color: %4;
+//            color:  %2;
+//            border-bottom: 1px solid %3;
+//            padding:  4px;
+//        }
+//
+//        QMenuBar::item {
+//            padding: 6px 12px;
+//            border-radius: 4px;
+//        }
+//
+//        QMenuBar::item:hover {
+//            background-color: %6;
+//        }
+//
+//        QMenuBar::item:selected {
+//            background-color: %6;
+//        }
+//
+//        QMenu {
+//            background-color: %1;
+//            color: %2;
+//            border: 1px solid %3;
+//            border-radius: 8px;
+//            padding: 8px;
+//        }
+//
+//        QMenu:: item {
+//            padding: 8px 24px;
+//            border-radius: 4px;
+//        }
+//
+//        QMenu::item:selected {
+//            background-color: %10;
+//        }
+//
+//        QMenu:: separator {
+//            height: 1px;
+//            background-color: %3;
+//            margin: 4px 8px;
+//        }
+//
+//        /* Status Bar */
+//        QStatusBar {
+//            background-color: %4;
+//            color:  %5;
+//            border-top: 1px solid %3;
+//        }
+//
+//        /* Tool Tip */
+//        QToolTip {
+//            background-color:  %1;
+//            color: %2;
+//            border: 1px solid %3;
+//            border-radius: 6px;
+//            padding:  8px;
+//        }
+//
+//        /* Date Edit */
+//        QDateEdit {
+//            background-color: %1;
+//            color:  %2;
+//            border: 1px solid %3;
+//            border-radius:  6px;
+//            padding: 8px;
+//        }
+//
+//        QDateEdit::drop-down {
+//            border: none;
+//            width: 30px;
+//        }
+//
+//        /* List Widget */
+//        QListWidget {
+//            background-color: %1;
+//            color: %2;
+//            border: 1px solid %3;
+//            border-radius: 6px;
+//        }
+//
+//        QListWidget::item {
+//            padding:  6px;
+//            border-radius: 4px;
+//        }
+//
+//        QListWidget::item:selected {
+//            background-color: %10;
+//        }
+//
+//        /* Dialog */
+//        QDialog {
+//            background-color: %1;
+//        }
+//
+//        /* Labels */
+//        QLabel {
+//            color:  %2;
+//        }
+//    )")
+//            . arg(theme.background. name())           // %1
+//            .arg(theme.foreground.name())           // %2
+//            .arg(theme. border.name())               // %3
+//            . arg(theme.backgroundAlt.name())        // %4
+//            . arg(theme.foregroundMuted.name())      // %5
+//            .arg(theme. tableRowAlt.name())          // %6
+//            .arg(theme.tableBackground.name())      // %7
+//            .arg(theme. tableRowAlt.name())          // %8
+//            .arg(theme. tableBorder.name())          // %9
+//            .arg(theme.tableSelection. name())       // %10
+//            .arg(theme. tableHeader.name())          // %11
+//            . arg(theme.tableHeaderText.name())      // %12
+//            .arg(theme.buttonSecondaryHover.name()) // %13
+//            .arg(theme. buttonSecondary. name())      // %14
+//            .arg(theme. buttonSecondaryText.name())  // %15
+//            . arg(theme.buttonSecondaryHover.name()) // %16
+//            .arg(theme. buttonPrimary.name())        // %17
+//            .arg(theme. buttonPrimary.name())        // %18
+//            . arg(theme.buttonPrimaryText.name())    // %19
+//            . arg(theme.buttonPrimaryHover. name())   // %20
+//            .arg(theme. buttonDanger.name())         // %21
+//            .arg(theme. buttonDangerHover.name());   // %22
+//}
 
 void MainWindow::applyTheme() {
     QString styleSheet;
@@ -802,7 +796,6 @@ void MainWindow::applyTheme() {
             }
         )";
     } else {
-        // Светлая тема - более мягкие цвета
         styleSheet = R"(
             QMainWindow, QDialog {
                 background-color:  #f5f5f5;
@@ -1067,7 +1060,6 @@ void MainWindow::applyTheme() {
 
     setStyleSheet(styleSheet);
 
-    // Обновляем стили кнопок после смены темы
     updateButtonStyles();
 }
 
@@ -1082,7 +1074,7 @@ QPushButton* MainWindow::createStyledButton(const QString& text, const QString& 
     bool isDark = (currentTheme.type == ThemeType::Dark);
 
     switch (type) {
-        case ButtonType::Primary:  // Edit кнопка - ФИОЛЕТОВАЯ
+        case ButtonType::Primary:
             bgColor = "#8b5cf6";
             hoverColor = "#7c3aed";
             pressedColor = "#6d28d9";
@@ -1091,7 +1083,7 @@ QPushButton* MainWindow::createStyledButton(const QString& text, const QString& 
             disabledBgColor = "#4c1d95";
             disabledTextColor = "#a78bfa";
             break;
-        case ButtonType::Success:  // Add кнопка - ЗЕЛЕНАЯ
+        case ButtonType::Success:
             bgColor = "#22c55e";
             hoverColor = "#16a34a";
             pressedColor = "#15803d";
@@ -1100,7 +1092,7 @@ QPushButton* MainWindow::createStyledButton(const QString& text, const QString& 
             disabledBgColor = isDark ? "#2a2a2a" : "#e8e8e8";
             disabledTextColor = isDark ? "#666666" : "#999999";
             break;
-        case ButtonType::Danger:  // Delete кнопка - КРАСНАЯ
+        case ButtonType::Danger:
             bgColor = "#ef4444";
             hoverColor = "#dc2626";
             pressedColor = "#b91c1c";
@@ -1109,7 +1101,7 @@ QPushButton* MainWindow::createStyledButton(const QString& text, const QString& 
             disabledBgColor = "#7f1d1d";
             disabledTextColor = "#fca5a5";
             break;
-        default:  // Default - для остальных кнопок
+        default:
             bgColor = isDark ? "#3d3d3d" : "#f0f0f0";
             hoverColor = isDark ? "#4d4d4d" : "#e0e0e0";
             pressedColor = isDark ? "#2d2d2d" : "#d0d0d0";
@@ -1191,13 +1183,11 @@ void MainWindow::setupTable(QTableWidget* table) {
     table->setMouseTracking(true);
     table->verticalHeader()->setVisible(false);
 
-    // Interactive режим - пользователь может менять ширину
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
     table->horizontalHeader()->setStretchLastSection(true);
     table->horizontalHeader()->setSectionsClickable(true);
     table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
-    // Показываем полный текст при клике на обрезанную ячейку
     connect(table, &QTableWidget::cellClicked, this, [table](int row, int col) {
         QTableWidgetItem* item = table->item(row, col);
         if (item) {
@@ -1212,24 +1202,22 @@ void MainWindow::setupTable(QTableWidget* table) {
     });
 }
 
-void MainWindow::onTableCellClicked(int row, int column) {
-    Q_UNUSED(row);
-    Q_UNUSED(column);
-    // Можно добавить логику выбора ячейки, если нужно
-}
+//void MainWindow::onTableCellClicked(int row, int column) {
+//    Q_UNUSED(row);
+//    Q_UNUSED(column);
+//}
 
 void MainWindow::adjustColumnWidths(QTableWidget* table) {
     if (!table || table->columnCount() == 0) return;
 
     int tableWidth = table->viewport()->width();
     if (tableWidth <= 0) {
-        tableWidth = table->width() - 30; // Примерная ширина если viewport ещё не готов
+        tableWidth = table->width() - 30;
     }
 
     int columnCount = table->columnCount();
     int columnWidth = tableWidth / columnCount;
 
-    // Устанавливаем равную ширину для всех столбцов
     for (int i = 0; i < columnCount; ++i) {
         table->setColumnWidth(i, columnWidth);
     }
@@ -1262,13 +1250,11 @@ void MainWindow::setupUI() {
     tabWidget = new QTabWidget(this);
     tabWidget->setDocumentMode(true);
 
-    // Отображение текущей вкладки в статус-баре
     connect(tabWidget, &QTabWidget:: currentChanged, this, [this](int index) {
         QStringList tabNames = {"Dogs", "Owners", "Judges", "Awards", "Search"};
         if (index >= 0 && index < tabNames.size()) {
             QString tabInfo = QString("Current tab: %1").arg(tabNames[index]);
 
-            // Добавляем постоянную метку в статус-бар
             if (! tabLabel) {
                 tabLabel = new QLabel();
                 statusBar()->addPermanentWidget(tabLabel);
@@ -1450,7 +1436,6 @@ void MainWindow::setupUI() {
 
     mainLayout->addWidget(tabWidget);
 
-    // Initial states
     editOwnerBtn->setEnabled(false);
     deleteOwnerBtn->setEnabled(false);
     editJudgeBtn->setEnabled(false);
@@ -1581,7 +1566,6 @@ void MainWindow::createMenuBar() {
     darkThemeAction->setActionGroup(themeGroup);
     connect(darkThemeAction, &QAction::triggered, this, &MainWindow::setDarkTheme);
 
-    // Устанавливаем текущую тему
     if (currentTheme.type == ThemeType::Light) {
         lightThemeAction->setChecked(true);
     } else {
@@ -1610,7 +1594,7 @@ void MainWindow::createMenuBar() {
 
     QAction *consoleAction = logMenu->addAction("Log to Console");
     consoleAction->setCheckable(true);
-    consoleAction->setChecked(false);  // По умолчанию выключено
+    consoleAction->setChecked(false);
     connect(consoleAction, &QAction::toggled, this, [](bool enabled) {
         Logger::getInstance().enableConsoleOutput(enabled);
         if (enabled) {
@@ -1718,10 +1702,10 @@ void MainWindow::alignCurrentTable() {
     }
 }
 
-bool MainWindow::containsDigits(const QString& text) {
-    QRegularExpression digitRegex("\\d");
-    return digitRegex. match(text).hasMatch();
-}
+//bool MainWindow::containsDigits(const QString& text) {
+//    QRegularExpression digitRegex("\\d");
+//    return digitRegex. match(text).hasMatch();
+//}
 
 // ==================== SORTING ====================
 
@@ -1738,7 +1722,6 @@ void MainWindow::sortTable(QTableWidget* table, int column, QMap<int, SortState>
 
     SortState currentState = sortStates. value(column, SortState::None);
 
-    // Инициализируем newState значением по умолчанию
     SortState newState = SortState::None;
 
     switch (currentState) {
@@ -1801,7 +1784,6 @@ void MainWindow::onAwardsHeaderClicked(int logicalIndex) {
 void MainWindow::showEvent(QShowEvent *event) {
     QMainWindow::showEvent(event);
 
-    // Устанавливаем равномерную ширину столбцов после отображения окна
     QTimer::singleShot(50, this, [this]() {
         adjustColumnWidths(dogsTable);
         adjustColumnWidths(ownersTable);
@@ -1814,18 +1796,16 @@ void MainWindow::showEvent(QShowEvent *event) {
 void MainWindow:: reloadDogsTable() {
     dogsTable->setSortingEnabled(false);
 
-    // Фильтруем собак если нужно
     std::vector<dog> dogsToShow;
     for (const auto& dog : originalDogs) {
         if (showOnlyWithAwards && dog.awards.empty()) {
-            continue;  // Пропускаем собак без наград
+            continue;
         }
         dogsToShow.push_back(dog);
     }
 
     dogsTable->setRowCount(static_cast<int>(dogsToShow.size()));
 
-    // Вычисляем максимум наград для градиента (от показываемых собак)
     int maxAwards = 0;
     for (const auto& dog : dogsToShow) {
         maxAwards = std:: max(maxAwards, static_cast<int>(dog.awards.size()));
@@ -1849,7 +1829,6 @@ void MainWindow:: reloadDogsTable() {
         int awardsCount = static_cast<int>(dog.awards. size());
         awardsItem->setData(Qt::DisplayRole, awardsCount);
 
-        // Градиентный цвет для наград
         QColor color = getAwardColor(awardsCount, maxAwards);
         awardsItem->setForeground(color);
         awardsItem->setFont(QFont(awardsItem->font().family(), -1, QFont:: Bold));
@@ -1860,7 +1839,6 @@ void MainWindow:: reloadDogsTable() {
     dogsTable->setSortingEnabled(true);
     adjustColumnWidths(dogsTable);
 
-    // Сообщение в статус-бар
     if (showOnlyWithAwards) {
         statusBar()->showMessage(
                 QString("Showing %1 dog(s) with awards (from %2 total)")
@@ -1944,32 +1922,29 @@ void MainWindow::reloadAwardsTable() {
 
 // ==================== HELPER FUNCTIONS FOR SEARCH FIELDS ====================
 
-MainWindow::OwnerSearchResult MainWindow::createOwnerSearchField(QWidget* parent) {
-    OwnerSearchResult result;
-    result.lineEdit = new QLineEdit(parent);
-    result.lineEdit->setPlaceholderText("Start typing owner name...");
-
-    // Получаем всех владельцев
-    auto owners = database->getAllOwners();
-    QStringList searchList;
-
-    for (const auto& o : owners) {
-        // Формируем строку: "Имя Фамилия (Телефон)" для уникальности
-        QString label = QString::fromStdString(o.firstName + " " + o.lastName);
-        if (!o.phone.empty()) {
-            label += " (" + QString::fromStdString(o.phone) + ")";
-        }
-
-        searchList << label;
-        result.ownerMap[label] = o.id;
-    }
-
-    // Подключаем ваш кастомный комплитер (как в Breed)
-    auto* completer = new PrioritizedCompleter(searchList, result.lineEdit);
-    result.lineEdit->setCompleter(completer);
-
-    return result;
-}
+//MainWindow::OwnerSearchResult MainWindow::createOwnerSearchField(QWidget* parent) {
+//    OwnerSearchResult result;
+//    result.lineEdit = new QLineEdit(parent);
+//    result.lineEdit->setPlaceholderText("Start typing owner name...");
+//
+//    auto owners = database->getAllOwners();
+//    QStringList searchList;
+//
+//    for (const auto& o : owners) {
+//        QString label = QString::fromStdString(o.firstName + " " + o.lastName);
+//        if (!o.phone.empty()) {
+//            label += " (" + QString::fromStdString(o.phone) + ")";
+//        }
+//
+//        searchList << label;
+//        result.ownerMap[label] = o.id;
+//    }
+//
+//    auto* completer = new PrioritizedCompleter(searchList, result.lineEdit);
+//    result.lineEdit->setCompleter(completer);
+//
+//    return result;
+//}
 
 MainWindow::DogSearchResult MainWindow::createDogSearchField(QWidget* parent) {
     DogSearchResult result;
@@ -1980,7 +1955,6 @@ MainWindow::DogSearchResult MainWindow::createDogSearchField(QWidget* parent) {
     QStringList searchList;
 
     for (const auto& d : dogs) {
-        // Формируем строку: "Кличка (Порода)"
         QString label = QString::fromStdString(d.name + " (" + d.breed + ")");
         searchList << label;
         result.dogMap[label] = d.id;
@@ -2012,8 +1986,6 @@ MainWindow::JudgeSearchResult MainWindow::createJudgeSearchField(QWidget* parent
     return result;
 }
 
-// ==================== DOGS CRUD ====================
-
 void MainWindow::scrollToLastRow(QTableWidget* table) {
     if (table && table->rowCount() > 0) {
         table->scrollToBottom();
@@ -2021,11 +1993,13 @@ void MainWindow::scrollToLastRow(QTableWidget* table) {
     }
 }
 
+// ==================== DOGS CRUD ====================
+
 void MainWindow::addDog() {
     LOG_DEBUG("Opening add dog dialog");
 
     try {
-        if (! database || !database->isConnected()) {
+        if (!database || !database->isConnected()) {
             throw DatabaseConnectionException();
         }
 
@@ -2046,12 +2020,10 @@ void MainWindow::addDog() {
         QFormLayout *formLayout = new QFormLayout();
         formLayout->setSpacing(12);
 
-        // Имя собаки
         QLineEdit *nameEdit = new QLineEdit();
         nameEdit->setPlaceholderText("Enter dog name...");
         nameEdit->setMaxLength(Validator::MAX_DOG_NAME_LENGTH);
 
-        // Порода с автодополнением
         QLineEdit *breedEdit = createLineEditWithCompleter(
                 getBreedsList(),
                 "Start typing breed.. .",
@@ -2059,7 +2031,6 @@ void MainWindow::addDog() {
         );
         breedEdit->setMaxLength(Validator::MAX_BREED_LENGTH);
 
-        // Владелец
         QComboBox *ownerCombo = new QComboBox();
         for (const auto& owner : owners) {
             ownerCombo->addItem(
@@ -2076,7 +2047,6 @@ void MainWindow::addDog() {
 
         mainLayout->addLayout(formLayout);
 
-        // Подсказка
         QLabel *hintLabel = new QLabel(
                 "<small style='color: gray;'>"
                 "Breed field has autocomplete - start typing to see suggestions"
@@ -2165,13 +2135,12 @@ void MainWindow:: editDog() {
         QLineEdit *nameEdit = new QLineEdit(QString::fromStdString(dog.name));
         nameEdit->setMaxLength(Validator:: MAX_DOG_NAME_LENGTH);
 
-        // Порода с автодополнением
         QLineEdit *breedEdit = createLineEditWithCompleter(
                 getBreedsList(),
                 "Start typing breed...",
                 &dialog
         );
-        breedEdit->setText(QString::fromStdString(dog. breed));
+        breedEdit->setText(QString::fromStdString(dog.breed));
         breedEdit->setMaxLength(Validator::MAX_BREED_LENGTH);
 
         QComboBox *ownerCombo = new QComboBox();
@@ -2182,9 +2151,9 @@ void MainWindow:: editDog() {
                     QString("%1 %2")
                             .arg(QString:: fromStdString(owner.firstName))
                             .arg(QString::fromStdString(owner.lastName)),
-                    owner. id
+                    owner.id
             );
-            if (owner. id == dog. ownerId) {
+            if (owner.id == dog.ownerId) {
                 currentOwnerIndex = static_cast<int>(i);
             }
         }
@@ -2197,7 +2166,6 @@ void MainWindow:: editDog() {
 
         mainLayout->addLayout(formLayout);
 
-        // Показываем награды если есть
         if (! dog.awards.empty()) {
             QGroupBox *awardsGroup = new QGroupBox(
                     QString("Awards (%1)").arg(dog.awards. size()));
@@ -2319,7 +2287,6 @@ void MainWindow::onDogDoubleClicked(int row, int column) {
 
     int dogId = idItem->data(Qt:: DisplayRole).toInt();
 
-    // Используем данные из originalDogs вместо запроса к БД
     dog* foundDog = nullptr;
     for (auto& dog : originalDogs) {
         if (dog.id == dogId) {
@@ -2328,8 +2295,7 @@ void MainWindow::onDogDoubleClicked(int row, int column) {
         }
     }
 
-    if (! foundDog) {
-        // Если не нашли в кэше, попробуем загрузить из БД
+    if (!foundDog) {
         try {
             dog dog = database->getDogById(dogId);
 
@@ -2397,7 +2363,6 @@ void MainWindow::onDogDoubleClicked(int row, int column) {
         return;
     }
 
-    // Используем данные из кэша
     const dog& dog = *foundDog;
 
     QDialog dialog(this);
@@ -2583,7 +2548,6 @@ void MainWindow::editOwner() {
 
         int ownerId = ownersTable->item(row, 0)->data(Qt::DisplayRole).toInt();
 
-        // ЗАГРУЖАЕМ ДАННЫЕ ДО ДИАЛОГА
         owner owner = database->getOwnerById(ownerId);
 
         QDialog dialog(this);
@@ -2691,7 +2655,7 @@ void MainWindow::showDogAwardsDialog(const dog& dog) {
     );
     layout->addWidget(headerLabel);
 
-    QTableWidget* dialogAwardsTable = new QTableWidget();  // Переименовано!
+    QTableWidget* dialogAwardsTable = new QTableWidget();
     dialogAwardsTable->setColumnCount(3);
     dialogAwardsTable->setHorizontalHeaderLabels({"award Name", "Date", "judge"});
     dialogAwardsTable->setRowCount(static_cast<int>(dog.awards.size()));
@@ -2795,7 +2759,6 @@ void MainWindow:: viewOwnerDogs() {
         layout->setContentsMargins(16, 16, 16, 16);
         layout->setSpacing(12);
 
-        // Информация о владельце
         QLabel* headerLabel = new QLabel(
                 QString("<h3>Dogs owned by %1</h3><p>Total: %2 dog(s)</p>")
                         .arg(ownerName)
@@ -2811,7 +2774,6 @@ void MainWindow:: viewOwnerDogs() {
             emptyLabel->setAlignment(Qt::AlignCenter);
             layout->addWidget(emptyLabel);
         } else {
-            // Таблица собак
             QTableWidget* dogsTableView = new QTableWidget();
             dogsTableView->setColumnCount(4);
             dogsTableView->setHorizontalHeaderLabels({"Name", "Breed", "Awards Count", "Awards"});
@@ -2830,7 +2792,6 @@ void MainWindow:: viewOwnerDogs() {
                 dogsTableView->setItem(static_cast<int>(i), 1,
                                        new QTableWidgetItem(QString::fromStdString(dog. breed)));
 
-                // Количество наград
                 QTableWidgetItem* countItem = new QTableWidgetItem();
                 countItem->setData(Qt::DisplayRole, static_cast<int>(dog.awards.size()));
                 if (dog.awards.size() > 0) {
@@ -2839,7 +2800,6 @@ void MainWindow:: viewOwnerDogs() {
                 }
                 dogsTableView->setItem(static_cast<int>(i), 2, countItem);
 
-                // Список наград
                 QStringList awardsList;
                 for (const auto& award : dog.awards) {
                     awardsList << QString("%1 (%2)")
@@ -2854,7 +2814,6 @@ void MainWindow:: viewOwnerDogs() {
             dogsTableView->resizeColumnsToContents();
             layout->addWidget(dogsTableView);
 
-            // Двойной клик для просмотра деталей наград
             connect(dogsTableView, &QTableWidget::cellDoubleClicked, this,
                     [this, dogs, dogsTableView](int row, int) {
                         if (row >= 0 && row < static_cast<int>(dogs.size())) {
@@ -2901,7 +2860,6 @@ void MainWindow::onOwnerDoubleClicked(int row, int column) {
         QString address = ownersTable->item(row, 4)->text();
         QString fullName = firstName + " " + lastName;
 
-        // Загружаем данные ДО диалога
         std::vector<dog> dogs = database->getDogsByOwnerId(ownerId);
 
         QDialog dialog(this);
@@ -2987,7 +2945,6 @@ void MainWindow::addJudge() {
         mainLayout->setSpacing(15);
         mainLayout->setContentsMargins(20, 20, 20, 20);
 
-        // === Основная информация ===
         QGroupBox *infoGroup = new QGroupBox("Personal Information", &dialog);
         QFormLayout *formLayout = new QFormLayout(infoGroup);
         formLayout->setSpacing(10);
@@ -3010,11 +2967,9 @@ void MainWindow::addJudge() {
 
         mainLayout->addWidget(infoGroup);
 
-        // === Специализации с чекбоксами ===
         QGroupBox *specGroup = new QGroupBox("Specializations", &dialog);
         QVBoxLayout *specMainLayout = new QVBoxLayout(specGroup);
 
-        // Скролл-область для чекбоксов
         QScrollArea *scrollArea = new QScrollArea();
         scrollArea->setWidgetResizable(true);
         scrollArea->setMinimumHeight(200);
@@ -3023,7 +2978,6 @@ void MainWindow::addJudge() {
         QVBoxLayout *checkboxLayout = new QVBoxLayout(scrollWidget);
         checkboxLayout->setSpacing(5);
 
-        // Храним указатели на чекбоксы
         QList<QCheckBox*> checkboxes;
 
         for (const QString &breed : breedsList) {
@@ -3036,7 +2990,6 @@ void MainWindow::addJudge() {
         scrollArea->setWidget(scrollWidget);
         specMainLayout->addWidget(scrollArea);
 
-        // Добавление новой специализации
         QHBoxLayout *addSpecLayout = new QHBoxLayout();
         QLineEdit *newSpecEdit = new QLineEdit();
         newSpecEdit->setPlaceholderText("Add custom specialization...");
@@ -3047,12 +3000,10 @@ void MainWindow::addJudge() {
         addSpecLayout->addWidget(addSpecBtn);
         specMainLayout->addLayout(addSpecLayout);
 
-        // Добавление новой специализации по кнопке
         connect(addSpecBtn, &QPushButton:: clicked, [&checkboxes, checkboxLayout, newSpecEdit, scrollWidget]() {
             QString newSpec = newSpecEdit->text().trimmed();
             if (newSpec.isEmpty()) return;
 
-            // Проверяем, нет ли уже такой
             for (QCheckBox *cb :  checkboxes) {
                 if (cb->text().compare(newSpec, Qt::CaseInsensitive) == 0) {
                     cb->setChecked(true);
@@ -3061,11 +3012,9 @@ void MainWindow::addJudge() {
                 }
             }
 
-            // Добавляем новый чекбокс
             QCheckBox *newCb = new QCheckBox(newSpec, scrollWidget);
             newCb->setChecked(true);
 
-            // Вставляем перед stretch
             checkboxLayout->insertWidget(checkboxLayout->count() - 1, newCb);
             checkboxes.append(newCb);
 
@@ -3076,7 +3025,6 @@ void MainWindow::addJudge() {
 
         mainLayout->addWidget(specGroup);
 
-        // === Кнопки ===
         QDialogButtonBox *buttonBox = new QDialogButtonBox(
                 QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
         mainLayout->addWidget(buttonBox);
@@ -3084,13 +3032,11 @@ void MainWindow::addJudge() {
         connect(buttonBox, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
         connect(buttonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
-        // === Обработка результата ===
         if (dialog.exec() == QDialog::Accepted) {
             QString firstName = firstNameEdit->text();
             QString lastName = lastNameEdit->text();
             QString phone = phoneEdit->text();
 
-            // Собираем выбранные специализации
             std::vector<std:: string> specializations;
             for (QCheckBox *cb :  checkboxes) {
                 if (cb->isChecked()) {
@@ -3101,7 +3047,6 @@ void MainWindow::addJudge() {
 
             LOG_DEBUG("Total specializations selected: {}", specializations.size());
 
-            // Валидация
             auto firstNameResult = Validator::validatePersonName(firstName, "First name");
             if (!firstNameResult.isValid) {
                 showValidationError(firstNameResult.errorMessage);
@@ -3125,7 +3070,6 @@ void MainWindow::addJudge() {
                 return;
             }
 
-            // Сохраняем в БД
             database->addJudge(
                     firstNameResult.formattedValue.toStdString(),
                     lastNameResult.formattedValue.toStdString(),
@@ -3173,7 +3117,6 @@ void MainWindow::editJudge() {
         judge judge = database->getJudgeById(judgeId);
         QStringList breedsList = getBreedsList();
 
-        // Создаём набор текущих специализаций для быстрой проверки
         QSet<QString> currentSpecs;
         for (const auto &spec : judge.specializations) {
             currentSpecs.insert(QString::fromStdString(spec).toLower());
@@ -3187,7 +3130,6 @@ void MainWindow::editJudge() {
         mainLayout->setSpacing(15);
         mainLayout->setContentsMargins(20, 20, 20, 20);
 
-        // === Основная информация ===
         QGroupBox *infoGroup = new QGroupBox("Personal Information", &dialog);
         QFormLayout *formLayout = new QFormLayout(infoGroup);
         formLayout->setSpacing(10);
@@ -3211,7 +3153,6 @@ void MainWindow::editJudge() {
 
         mainLayout->addWidget(infoGroup);
 
-        // === Специализации ===
         QGroupBox *specGroup = new QGroupBox("Specializations", &dialog);
         QVBoxLayout *specMainLayout = new QVBoxLayout(specGroup);
 
@@ -3225,7 +3166,6 @@ void MainWindow::editJudge() {
 
         QList<QCheckBox*> checkboxes;
 
-        // Собираем все уникальные специализации
         QSet<QString> allSpecsSet;
         for (const QString &breed : breedsList) {
             allSpecsSet.insert(breed);
@@ -3239,7 +3179,6 @@ void MainWindow::editJudge() {
 
         for (const QString &spec : allSpecs) {
             QCheckBox *cb = new QCheckBox(spec, scrollWidget);
-            // Отмечаем галочкой, если это специализация судьи
             cb->setChecked(currentSpecs.contains(spec. toLower()));
             checkboxLayout->addWidget(cb);
             checkboxes. append(cb);
@@ -3249,7 +3188,6 @@ void MainWindow::editJudge() {
         scrollArea->setWidget(scrollWidget);
         specMainLayout->addWidget(scrollArea);
 
-        // Добавление новой специализации
         QHBoxLayout *addSpecLayout = new QHBoxLayout();
         QLineEdit *newSpecEdit = new QLineEdit();
         newSpecEdit->setPlaceholderText("Add custom specialization...");
@@ -3283,7 +3221,6 @@ void MainWindow::editJudge() {
 
         mainLayout->addWidget(specGroup);
 
-        // === Кнопки ===
         QDialogButtonBox *buttonBox = new QDialogButtonBox(
                 QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
         mainLayout->addWidget(buttonBox);
@@ -3291,7 +3228,6 @@ void MainWindow::editJudge() {
         connect(buttonBox, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
         connect(buttonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
-        // === Обработка результата ===
         if (dialog.exec() == QDialog::Accepted) {
             QString firstName = firstNameEdit->text();
             QString lastName = lastNameEdit->text();
@@ -3425,7 +3361,6 @@ void MainWindow::addAward() {
         QFormLayout* formLayout = new QFormLayout();
         formLayout->setSpacing(12);
 
-        // Название награды с автодополнением
         QStringList awardSuggestions = {
                 "Best in Show", "Best of Breed", "Best of Group",
                 "Best Puppy", "Best Junior", "Best Veteran",
@@ -3438,7 +3373,6 @@ void MainWindow::addAward() {
         QLineEdit* nameEdit = createLineEditWithCompleter(awardSuggestions, "Enter award name.. .", &dialog);
         nameEdit->setMaxLength(100);
 
-        // Дата с возможностью ручного ввода
         QDateEdit* dateEdit = new QDateEdit();
         dateEdit->setCalendarPopup(true);
         dateEdit->setDate(QDate::currentDate());
@@ -3446,12 +3380,10 @@ void MainWindow::addAward() {
         dateEdit->setMinimumDate(QDate(2000, 1, 1));
         dateEdit->setMaximumDate(QDate:: currentDate().addYears(1));
 
-        // Разрешаем ручной ввод даты
         dateEdit->setButtonSymbols(QAbstractSpinBox:: UpDownArrows);
         dateEdit->setCorrectionMode(QAbstractSpinBox:: CorrectToNearestValue);
         dateEdit->setWrapping(false);
 
-        // Собака
         QComboBox* dogCombo = new QComboBox();
         QStringList dogNames;
         for (const auto& dog : dogs) {
@@ -3466,7 +3398,6 @@ void MainWindow::addAward() {
         dogCombo->completer()->setCaseSensitivity(Qt::CaseInsensitive);
         dogCombo->completer()->setFilterMode(Qt::MatchContains);
 
-        // Судья
         QComboBox* judgeCombo = new QComboBox();
         QStringList judgeNames;
         for (const auto& judge : judges) {
@@ -3488,7 +3419,6 @@ void MainWindow::addAward() {
 
         mainLayout->addLayout(formLayout);
 
-        // Подсказка
         QLabel* hintLabel = new QLabel(
                 "<small style='color: gray;'>"
                 "You can type to search in dropdowns.  Date can be entered manually (YYYY-MM-DD)."
@@ -3512,14 +3442,12 @@ void MainWindow::addAward() {
                 return;
             }
 
-            // Проверяем, что выбрана собака
             int dogIndex = dogCombo->currentIndex();
             if (dogIndex < 0) {
                 showValidationError("Please select a dog");
                 return;
             }
 
-            // Проверяем, что выбран судья
             int judgeIndex = judgeCombo->currentIndex();
             if (judgeIndex < 0) {
                 showValidationError("Please select a judge");
@@ -3535,7 +3463,7 @@ void MainWindow::addAward() {
             LOG_INFO("award '{}' added successfully", name. toStdString());
             loadAwards();
             awardsTable->setSortingEnabled(false);
-            loadDogs(); // Обновляем счётчик наград
+            loadDogs();
             scrollToLastRow(awardsTable);
 
             showSuccess("Success", QString("award '%1' has been added! ").arg(name));
@@ -3562,7 +3490,6 @@ void MainWindow::editAward() {
 
         int awardId = awardsTable->item(row, 0)->data(Qt::DisplayRole).toInt();
 
-        // Load all data before dialog
         Award award = database->getAwardById(awardId);
         std::vector<Dog> dogs = database->getAllDogs();
         std::vector<Judge> judges = database->getAllJudges();
@@ -3587,12 +3514,10 @@ void MainWindow::editAward() {
         dateEdit->setDate(QDate::fromString(QString::fromStdString(award.date), "yyyy-MM-dd"));
         dateEdit->setMaximumDate(QDate::currentDate());
 
-        // Dog with autocomplete
         auto dogSearch = createDogSearchField(&dialog);
         QLineEdit* dogEdit = dogSearch.lineEdit;
         QMap<QString, int> dogMap = dogSearch.dogMap;
 
-        // Set current dog
         for (auto it = dogMap.begin(); it != dogMap.end(); ++it) {
             if (it.value() == award.dogId) {
                 dogEdit->setText(it.key());
@@ -3600,12 +3525,10 @@ void MainWindow::editAward() {
             }
         }
 
-        // Judge with autocomplete
         auto judgeSearch = createJudgeSearchField(&dialog);
         QLineEdit* judgeEdit = judgeSearch.lineEdit;
         QMap<QString, int> judgeMap = judgeSearch.judgeMap;
 
-        // Set current judge
         for (auto it = judgeMap.begin(); it != judgeMap.end(); ++it) {
             if (it.value() == award.judgeId) {
                 judgeEdit->setText(it.key());
@@ -3654,12 +3577,10 @@ void MainWindow::editAward() {
                 return;
             }
 
-            // Find dog ID from map
             int dogId = 0;
             if (dogMap.contains(dogText)) {
                 dogId = dogMap[dogText];
             } else {
-                // Try to find partial match
                 bool found = false;
                 for (auto it = dogMap.begin(); it != dogMap.end(); ++it) {
                     if (it.key().contains(dogText, Qt::CaseInsensitive)) {
@@ -3674,12 +3595,10 @@ void MainWindow::editAward() {
                 }
             }
 
-            // Find judge ID from map
             int judgeId = 0;
             if (judgeMap.contains(judgeText)) {
                 judgeId = judgeMap[judgeText];
             } else {
-                // Try to find partial match
                 bool found = false;
                 for (auto it = judgeMap.begin(); it != judgeMap.end(); ++it) {
                     if (it.key().contains(judgeText, Qt::CaseInsensitive)) {
@@ -3769,7 +3688,6 @@ void MainWindow::loadDogs() {
             throw DatabaseConnectionException();
         }
 
-        // Сохраняем состояние таблицы
         int scrollPos = 0, selectedRow = -1;
         saveTableState(dogsTable, scrollPos, selectedRow);
 
@@ -3778,7 +3696,6 @@ void MainWindow::loadDogs() {
 
         reloadDogsTable();
 
-        // Восстанавливаем состояние
         restoreTableState(dogsTable, scrollPos, selectedRow);
 
         LOG_INFO("Loaded {} dogs from database", originalDogs.size());
@@ -3797,7 +3714,6 @@ void MainWindow:: loadOwners() {
             throw DatabaseConnectionException();
         }
 
-        // Сохраняем состояние таблицы
         int scrollPos = 0, selectedRow = -1;
         saveTableState(ownersTable, scrollPos, selectedRow);
 
@@ -3806,7 +3722,6 @@ void MainWindow:: loadOwners() {
 
         reloadOwnersTable();
 
-        // Восстанавливаем состояние
         restoreTableState(ownersTable, scrollPos, selectedRow);
 
         statusBar()->showMessage(QString("Loaded %1 owners").arg(originalOwners. size()), 3000);
@@ -3825,7 +3740,6 @@ void MainWindow:: loadJudges() {
             throw DatabaseConnectionException();
         }
 
-        // Сохраняем состояние таблицы
         int scrollPos = 0, selectedRow = -1;
         saveTableState(judgesTable, scrollPos, selectedRow);
 
@@ -3834,7 +3748,6 @@ void MainWindow:: loadJudges() {
 
         reloadJudgesTable();
 
-        // Восстанавливаем состояние
         restoreTableState(judgesTable, scrollPos, selectedRow);
 
         statusBar()->showMessage(QString("Loaded %1 judges").arg(originalJudges.size()), 3000);
@@ -3853,7 +3766,6 @@ void MainWindow::loadAwards() {
             throw DatabaseConnectionException();
         }
 
-        // Сохраняем состояние таблицы
         int scrollPos = 0, selectedRow = -1;
         saveTableState(awardsTable, scrollPos, selectedRow);
 
@@ -3862,7 +3774,6 @@ void MainWindow::loadAwards() {
 
         reloadAwardsTable();
 
-        // Восстанавливаем состояние
         restoreTableState(awardsTable, scrollPos, selectedRow);
 
         statusBar()->showMessage(QString("Loaded %1 awards").arg(originalAwards.size()), 3000);
@@ -3893,7 +3804,6 @@ void MainWindow::refreshAllData() {
     loadJudges();
     loadAwards();
 
-    // Выравниваем столбцы после загрузки данных
     QTimer::singleShot(10, this, [this]() {
         adjustColumnWidths(dogsTable);
         adjustColumnWidths(ownersTable);
@@ -3907,7 +3817,7 @@ void MainWindow::refreshAllData() {
 void MainWindow::onFilterAwardsToggled(bool checked) {
     LOG_DEBUG("Filter awards toggled:  {}", checked);
     showOnlyWithAwards = checked;
-    reloadDogsTable();  // Перезагружаем с фильтрацией и градиентом
+    reloadDogsTable();
 }
 
 // ==================== SEARCH ====================
@@ -3921,12 +3831,12 @@ void MainWindow::searchData() {
         }
 
         int searchType = searchTypeComboBox->currentIndex();
-        lastSearchType = searchType; // Store the search type for later use
+        lastSearchType = searchType;
         QString searchParam;
         int ownerId = 0;
 
         switch (searchType) {
-            case 0: // Dogs by breed
+            case 0:
             {
                 QDialog dialog(this);
                 dialog.setWindowTitle("Search Dogs by Breed");
@@ -3934,8 +3844,7 @@ void MainWindow::searchData() {
 
                 QVBoxLayout *layout = new QVBoxLayout(&dialog);
                 QLabel *label = new QLabel("Enter or select breed:");
-                
-                // Use the same sophisticated autocomplete as in add/edit dialogs
+
                 QLineEdit *edit = createLineEditWithCompleter(
                     getBreedsList(),
                     "Start typing...",
@@ -4006,7 +3915,6 @@ void MainWindow::searchData() {
                 completer->setCompletionMode(QCompleter::PopupCompletion);
                 completer->setMaxVisibleItems(10);
 
-                // НОВАЯ СТИЛИЗАЦИЯ
                 QAbstractItemView* popup = completer->popup();
                 QString popupStyle =
                         "QListView {"
@@ -4087,8 +3995,7 @@ void MainWindow::searchData() {
 
                 QVBoxLayout *layout = new QVBoxLayout(&dialog);
                 QLabel *label = new QLabel("Enter breed (specialization):");
-                
-                // Use the same sophisticated autocomplete as in add/edit dialogs
+
                 QLineEdit *edit = createLineEditWithCompleter(
                     getBreedsList(),
                     "Start typing breed...",
@@ -4138,7 +4045,6 @@ void MainWindow::searchData() {
                 completer->setFilterMode(Qt::MatchContains);
                 completer->setCompletionMode(QCompleter::PopupCompletion);
 
-                // НОВАЯ СТИЛИЗАЦИЯ
                 QAbstractItemView* popup = completer->popup();
                 QString popupStyle =
                         "QListView {"
@@ -4193,7 +4099,6 @@ void MainWindow::searchData() {
                 break;
             }
             case 4: // Dogs with awards
-                // Не требует параметра
                 break;
             case 5: // Owners by dog breed
             {
@@ -4203,8 +4108,7 @@ void MainWindow::searchData() {
 
                 QVBoxLayout *layout = new QVBoxLayout(&dialog);
                 QLabel *label = new QLabel("Enter breed:");
-                
-                // Use the same sophisticated autocomplete as in add/edit dialogs
+
                 QLineEdit *edit = createLineEditWithCompleter(
                     getBreedsList(),
                     "Start typing breed...",
@@ -4231,7 +4135,6 @@ void MainWindow::searchData() {
                 return;
         }
 
-        // Выполняем поиск
         searchResultsTable->clearContents();
         searchResultsTable->setRowCount(0);
 
@@ -4393,7 +4296,6 @@ void MainWindow::searchData() {
                 break;
             }
         }
-        // Проверяем, есть ли результаты
         if (searchResultsTable->rowCount() == 0) {
             QMessageBox:: information(this, "Search Results",
                                       "No results found for your search criteria.");
@@ -4409,25 +4311,21 @@ void MainWindow::searchData() {
 
 void MainWindow::onSearchResultDoubleClicked(int row, int column) {
     Q_UNUSED(column);
-    
-    // Only handle double-clicks for "Dogs by Owner" search (searchType == 1)
+
     if (lastSearchType != 1) {
         return;
     }
     
     try {
-        // Get the dog ID from the first column
         QTableWidgetItem* idItem = searchResultsTable->item(row, 0);
         if (!idItem) {
             return;
         }
         
         int dogId = idItem->data(Qt::DisplayRole).toInt();
-        
-        // Fetch the dog details from the database
+
         Dog dog = database->getDogById(dogId);
-        
-        // Show the awards dialog
+
         showDogAwardsDialog(dog);
         
     } catch (const std::exception& e) {
@@ -4448,7 +4346,6 @@ QLineEdit* MainWindow::createLineEditWithCompleter(const QStringList& suggestion
         completer->setCompletionMode(QCompleter::PopupCompletion);
         completer->setMaxVisibleItems(10);
 
-        // НОВАЯ ЕДИНАЯ СТИЛИЗАЦИЯ ДЛЯ ВСЕХ POPUP
         QAbstractItemView* popup = completer->popup();
         QString popupStyle =
                 "QListView {"
@@ -4548,7 +4445,6 @@ void MainWindow::loadFromXml() {
 
         LOG_INFO("Loading XML file info: {}", fileName.toStdString());
 
-        // Получаем статистику файла
         XmlData stats = xmlManager->getXmlStats(fileName);
 
         QString info = QString(
@@ -4584,7 +4480,6 @@ void MainWindow:: importFromXml() {
 
         if (fileName.isEmpty()) return;
 
-        // Подтверждение импорта
         QMessageBox::StandardButton reply = QMessageBox::question(this,
                                                                   "Confirm Import",
                                                                   "This will add data from the XML file to the database.\n\n"
@@ -4597,7 +4492,6 @@ void MainWindow:: importFromXml() {
 
         LOG_INFO("Importing XML to database: {}", fileName.toStdString());
 
-        // Показываем прогресс
         QProgressDialog progress("Importing data...", "Cancel", 0, 100, this);
         progress.setWindowModality(Qt::WindowModal);
         progress.show();
@@ -4608,7 +4502,6 @@ void MainWindow:: importFromXml() {
 
         progress.setValue(100);
 
-        // Обновляем данные
         refreshAllData();
 
         showSuccess("Import Successful",
@@ -5060,7 +4953,6 @@ void MainWindow::handleException(const std::exception& e, const QString& context
     Q_UNUSED(context);
     QString errorMsg;
 
-    // Определяем тип исключения для более информативного сообщения
     if (dynamic_cast<const DatabaseConnectionException*>(&e)) {
         errorMsg = "Database is not connected.  Please check your connection. ";
     } else if (auto* rnf = dynamic_cast<const RecordNotFoundException*>(&e)) {
@@ -5086,7 +4978,6 @@ void MainWindow::handleException(const std::exception& e, const QString& context
 
 void MainWindow::generateMultithreadedReport() {
     try {
-        // Сначала экспортируем текущие данные во временный XML
         QString inputXml = QFileDialog::getSaveFileName(this,
                                                         "Save Input XML (Step 1)", "input_data.xml", "XML files (*.xml)");
 
@@ -5102,7 +4993,6 @@ void MainWindow::generateMultithreadedReport() {
 
         if (outputHtml.isEmpty()) return;
 
-        // Сохраняем путь к HTML для последующего открытия
         lastGeneratedHtmlPath = outputHtml;
 
         LOG_INFO("Starting multithreaded report generation");
@@ -5110,14 +5000,12 @@ void MainWindow::generateMultithreadedReport() {
         LOG_DEBUG("  Output XML: {}", outputXml.toStdString());
         LOG_DEBUG("  Output HTML: {}", outputHtml.toStdString());
 
-        // Сначала экспортируем текущие данные
         xmlManager->exportToXml(inputXml,
                                 originalDogs,
                                 originalOwners,
                                 originalJudges,
                                 originalAwards);
 
-        // Создаём диалог прогресса
         progressDialog = new QProgressDialog("Generating multithreaded report.. .", "Cancel", 0, 100, this);
         progressDialog->setWindowModality(Qt::WindowModal);
         progressDialog->setAutoClose(false);
@@ -5129,7 +5017,6 @@ void MainWindow::generateMultithreadedReport() {
             progressDialog->close();
         });
 
-        // Запускаем многопоточную обработку
         threadsManager->startThreadedOperation(inputXml, outputXml, outputHtml);
 
     } catch (const std::exception& e) {
@@ -5185,12 +5072,9 @@ void MainWindow::onThreadsProgress(int percent, const QString& stage) {
     }
 }
 
-
-
 // ==================== CLOSE EVENT ====================
 
 void MainWindow::closeEvent(QCloseEvent *event) {
-    // Проверяем, есть ли активные потоки
     if (threadsManager && threadsManager->isRunning()) {
         QMessageBox::StandardButton reply = QMessageBox::question(this,
                                                                   "Confirm Exit",
@@ -5223,7 +5107,6 @@ void MainWindow::updateButtonStyles() {
         QString text = btn->text().toLower();
 
         if (text.contains("add")) {
-            // Success style - ЗЕЛЕНАЯ
             buttonStyle = QString(
                     "QPushButton {"
                     "   background-color: #22c55e;"
@@ -5244,7 +5127,6 @@ void MainWindow::updateButtonStyles() {
                     isDark ? "#666666" : "#999999"
             );
         } else if (text.contains("edit")) {
-            // Primary style - ФИОЛЕТОВАЯ
             buttonStyle = QString(
                     "QPushButton {"
                     "   background-color: #8b5cf6;"
@@ -5262,7 +5144,6 @@ void MainWindow::updateButtonStyles() {
                     "}"
             );
         } else if (text.contains("delete")) {
-            // Danger style - КРАСНАЯ
             buttonStyle = QString(
                     "QPushButton {"
                     "   background-color: #ef4444;"
@@ -5280,7 +5161,6 @@ void MainWindow::updateButtonStyles() {
                     "}"
             );
         } else {
-            // Default style для refresh, view, align
             buttonStyle = QString(
                     "QPushButton {"
                     "   background-color: %1;"
@@ -5335,28 +5215,26 @@ PrioritizedCompleter:: PrioritizedCompleter(const QStringList& items, QObject* p
     setCompletionMode(QCompleter::PopupCompletion);
     setMaxVisibleItems(10);
 }
-
-void PrioritizedCompleter::updateCompletions(const QString& prefix) {
-    // Если префикс пустой, показываем все элементы
-    if (prefix.isEmpty()) {
-        model->setStringList(allItems);
-        return;
-    }
-
-    QStringList startsWithList;
-    QStringList containsList;
-    QString lowerPrefix = prefix.toLower();
-
-    for (const QString& item : allItems) {
-        QString lowerItem = item.toLower();
-        if (lowerItem.startsWith(lowerPrefix)) {
-            startsWithList.append(item);
-        } else if (lowerItem.contains(lowerPrefix)) {
-            containsList.append(item);
-        }
-    }
-
-    // Объединяем списки (сначала те, что начинаются на префикс)
-    QStringList finalItems = startsWithList + containsList;
-    model->setStringList(finalItems);
-}
+//
+//void PrioritizedCompleter::updateCompletions(const QString& prefix) {
+//    if (prefix.isEmpty()) {
+//        model->setStringList(allItems);
+//        return;
+//    }
+//
+//    QStringList startsWithList;
+//    QStringList containsList;
+//    QString lowerPrefix = prefix.toLower();
+//
+//    for (const QString& item : allItems) {
+//        QString lowerItem = item.toLower();
+//        if (lowerItem.startsWith(lowerPrefix)) {
+//            startsWithList.append(item);
+//        } else if (lowerItem.contains(lowerPrefix)) {
+//            containsList.append(item);
+//        }
+//    }
+//
+//    QStringList finalItems = startsWithList + containsList;
+//    model->setStringList(finalItems);
+//}
